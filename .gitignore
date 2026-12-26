@@ -1,0 +1,27 @@
+# Builds and installer outputs
+**/bin/
+**/obj/
+portable/
+installer/
+artifacts/
+.vs/
+*.user
+*.suo
+# Local media, profiles, cache, logs and secrets
+media/
+cache/
+cursors/
+fonts/
+settings*.json
+*.log
+.env
+.env.*
+!.env.example
+*.lumina
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.avi
+*.cur
+*.ani

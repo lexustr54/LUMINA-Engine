@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>disable</ImplicitUsings><Nullable>enable</Nullable><StartupObject>Lumina.Program</StartupObject>
+    <ApplicationIcon>..\assets\lumina.ico</ApplicationIcon><AssemblyName>LUMINA</AssemblyName><RootNamespace>Lumina</RootNamespace>
+    <Version>0.3.2</Version><!-- DPI is declared in the WPF application manifest; WinForms is only used for tray and dialogs. --><NoWarn>$(NoWarn);WFO0003</NoWarn><ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\Lumina.Core\Lumina.Core.csproj"/><Resource Include="..\assets\lumina.png" Link="assets\lumina.png"/><Resource Include="..\assets\nav\*.png" Link="assets\nav\%(Filename)%(Extension)"/><Content Include="..\assets\lumina.ico" Link="lumina.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/></ItemGroup>
+</Project>

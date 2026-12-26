@@ -1,0 +1,26 @@
+﻿LUMINA ENGINE 0.3.2
+===================
+TR
+LUMINA Windows 10/11 x64 için yerel masaüstü duvar kağıdı uygulamasıdır.
+Yeni kurulumda MPV gerekir. MPV zaten kuruluysa yeniden kurmayın.
+Gerekiyorsa Başlat menüsündeki MPV kur seçeneğini kullanın (internet gerekir).
+MPV taşınabilir sürümü kullanıyorsanız mpv.exe ve ilgili dosyaları LUMINA.exe
+ile aynı klasörün tools alt dizinine yerleştirebilirsiniz.
+FFmpeg, ön izleme görselleri ve çözünürlük/FPS optimizasyonu için isteğe
+bağlıdır; Windows PATH'e ekleyin veya ffmpeg.exe/ffprobe.exe dosyalarını
+tools klasörüne yerleştirin.
+MPV: https://mpv.io/installation/
+FFmpeg: https://ffmpeg.org/download.html
+Ayarlar, videolar ve imleçler %LOCALAPPDATA%\LuminaEngine içinde
+saklanır. Kaldırma işlemi bu klasörü silmez.
+Eski taşınabilir sürümü kaldırmadan önce LUMINA'dan tamamen çıkın.
+ 
+EN
+LUMINA is a local animated desktop wallpaper application for Windows 10/11 x64.
+MPV is required; reuse an existing MPV installation, or use the optional
+Start menu installer (internet required). Portable MPV may be installed into
+the tools subfolder next to LUMINA.exe. FFmpeg and FFprobe are optional for
+thumbnails, resizing and FPS optimization: add them to PATH or to tools.
+Settings, imported media and cursors remain in %LOCALAPPDATA%\LuminaEngine.
+Uninstall does not remove them. Exit the old portable application before
+running the installed version.

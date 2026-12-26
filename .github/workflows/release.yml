@@ -1,0 +1,74 @@
+name: Windows build and release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Core tests
+        run: dotnet run --project Lumina.Tests -c Release
+      - name: Publish Windows x64 self-contained
+        shell: pwsh
+        run: |
+          dotnet publish Lumina.App/Lumina.App.csproj -c Release -r win-x64 --self-contained true -o portable
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force -Path portable/licenses | Out-Null
+          Copy-Item -Path licenses/runtime/*.txt -Destination portable/licenses/
+          Copy-Item -LiteralPath MPV_KUR.bat,INSTALL_HELP.txt -Destination portable/
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Compress-Archive -Path portable/* -DestinationPath artifacts/LUMINA-Engine-v0.3.2-Windows-x64.zip -Force
+      - name: Install official Inno Setup compiler
+        shell: pwsh
+        run: |
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe'
+          $file = Join-Path $env:RUNNER_TEMP 'innosetup-7.1.1-x64.exe'
+          Invoke-WebRequest -Uri $url -OutFile $file
+          $signature = Get-AuthenticodeSignature -FilePath $file
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Pyrsys') {
+            throw "Could not verify official Inno Setup signature: $($signature.Status)"
+          }
+          $proc = Start-Process -FilePath $file -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/DIR=C:\InnoSetup' -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { throw "Inno Setup installer exited $($proc.ExitCode)" }
+          if (-not (Test-Path 'C:\InnoSetup\ISCC.exe')) { throw 'Inno Setup compiler was not installed' }
+      - name: Build Inno Setup installer
+        shell: pwsh
+        run: |
+          & 'C:\InnoSetup\ISCC.exe' Lumina.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath installer/LUMINA-Engine-Setup-v0.3.2.exe -Destination artifacts/
+          Get-ChildItem artifacts -File | Get-FileHash -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $([IO.Path]::GetFileName($_.Path))" } |
+            Set-Content -Path artifacts/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LUMINA-Engine-v0.3.2-Windows
+          path: artifacts/*
+          if-no-files-found: error
+      - name: Publish tagged release assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$env:GITHUB_REF_NAME" *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create "$env:GITHUB_REF_NAME" --title "LUMINA Engine $env:GITHUB_REF_NAME" --notes-file CHANGELOG.md --verify-tag
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          gh release upload "$env:GITHUB_REF_NAME" artifacts/LUMINA-Engine-Setup-v0.3.2.exe artifacts/LUMINA-Engine-v0.3.2-Windows-x64.zip artifacts/SHA256SUMS.txt --clobber
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
